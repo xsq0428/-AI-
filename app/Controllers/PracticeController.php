@@ -82,7 +82,7 @@ class PracticeController extends Controller {
             'completedCount' => $completedCount,
             'inProgressCount' => $inProgressCount,
             'averageAccuracy' => $averageAccuracy,
-        ]);
+        ], 'plain');
     }
     
     /**
