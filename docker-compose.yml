@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # MySQL 数据库
+  db:
+    image: mysql:5.7
+    container_name: driver_exam_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root123}
+      MYSQL_DATABASE: driver_exam
+      MYSQL_USER: driver_exam_user
+      MYSQL_PASSWORD: ${DB_PASSWORD:-exam123}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/seed_data.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    networks:
+      - driver_exam_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-root123}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PHP + Apache Web 服务器
+  web:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: driver_exam_web
+    restart: always
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: driver_exam
+      DB_USERNAME: driver_exam_user
+      DB_PASSWORD: ${DB_PASSWORD:-exam123}
+    volumes:
+      - .:/var/www/html
+      - ./docker/apache.conf:/etc/apache2/sites-available/000-default.conf
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - driver_exam_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  db_data:
+    driver: local
+
+networks:
+  driver_exam_network:
+    driver: bridge

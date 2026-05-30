@@ -1,0 +1,49 @@
+{
+  "name": "monkeycode-ai/subject1-exam-system",
+  "description": "科目一在线考试系统 - 基于 PHP + MySQL 的驾考学习平台",
+  "type": "project",
+  "keywords": ["driver-license", "exam", "php", "mysql", "education"],
+  "license": "MIT",
+  "require": {
+    "php": ">=8.0",
+    "ext-pdo": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "vlucas/phpdotenv": "^5.5",
+    "twig/twig": "^3.0",
+    "phpmailer/phpmailer": "^6.8"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.6",
+    "phpstan/phpstan": "^1.10",
+    "squizlabs/php_codesniffer": "^3.7"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/"
+    },
+    "files": [
+      "app/Helpers/functions.php"
+    ]
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "lint": "phpcs app/ tests/",
+    "stan": "phpstan analyse app/",
+    "fix": "phpcbf app/ tests/",
+    "db:seed": "php database/seeds/run.php",
+    "dev": "php -S localhost:8000 -t public"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

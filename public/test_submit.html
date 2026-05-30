@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache">
+    <title>提交测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 10px 20px; font-size: 16px; margin: 10px; }
+        #result { margin-top: 20px; padding: 15px; border: 2px solid #ddd; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>答题提交测试</h1>
+    <p>这个页面用来测试提交答案功能是否正常</p>
+    
+    <div id="test1">
+        <h3>测试 1: 从页面获取 CSRF</h3>
+        <button onclick="test1()">点击获取 CSRF token</button>
+        <pre id="result1"></pre>
+    </div>
+    
+    <div id="test2">
+        <h3>测试 2: 提交答案</h3>
+        <button onclick="test2()">点击提交答案</button>
+        <pre id="result2"></pre>
+    </div>
+    
+    <script>
+        const QUESTION_ID = 1620;
+        
+        async function test1() {
+            document.getElementById('result1').textContent = '加载中...';
+            try {
+                const resp = await fetch('/practice/question/' + QUESTION_ID, {credentials: 'same-origin'});
+                const html = await resp.text();
+                const m = html.match(/data-csrf="([^"]+)"/);
+                if (m) {
+                    document.getElementById('result1').textContent = '✅ CSRF Token: ' + m[1].substring(0, 32) + '...';
+                    window.csrfToken = m[1];
+                } else {
+                    document.getElementById('result1').textContent = '❌ 未找到 data-csrf 属性\n\n页面内容：' + html.substring(0, 500);
+                }
+            } catch (e) {
+                document.getElementById('result1').textContent = '❌ 错误：' + e.message;
+            }
+        }
+        
+        async function test2() {
+            if (!window.csrfToken) {
+                alert('请先执行测试 1 获取 CSRF token');
+                return;
+            }
+            document.getElementById('result2').textContent = '提交中...';
+            try {
+                const resp = await fetch('/practice/answer', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        question_id: QUESTION_ID,
+                        answer: 'C',
+                        _token: window.csrfToken
+                    })
+                });
+                const data = await resp.json();
+                document.getElementById('result2').textContent = '✅ 提交成功!\n\n' + JSON.stringify(data, null, 2);
+            } catch (e) {
+                document.getElementById('result2').textContent = '❌ 错误：' + e.message;
+            }
+        }
+    </script>
+</body>
+</html>

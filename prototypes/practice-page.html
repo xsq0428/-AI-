@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>答题练习 - 科目一在线考试系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Open Sans', 'Microsoft YaHei', sans-serif;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', 'Microsoft YaHei', sans-serif;
+        }
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:hover {
+            border-color: #3B82F6;
+            background-color: #EFF6FF;
+        }
+        .option-card.correct {
+            border-color: #10B981;
+            background-color: #ECFDF5;
+        }
+        .option-card.wrong {
+            border-color: #EF4444;
+            background-color: #FEF2F2;
+        }
+        .option-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <!-- 顶部进度栏 -->
+    <div class="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <!-- 进度信息 -->
+            <div class="flex justify-between items-center mb-3">
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm font-medium text-slate-900">第 15 题 / 共 100 题</span>
+                    <div class="flex items-center text-sm text-slate-600">
+                        <i data-lucide="timer" class="w-4 h-4 mr-1"></i>
+                        <span>00:12:34</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 text-sm">
+                    <div class="flex items-center">
+                        <span class="text-green-600 font-medium">✓ 12</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-red-500 font-medium">✗ 2</span>
+                    </div>
+                    <button class="text-slate-600 hover:text-blue-600 transition-colors">
+                        <i data-lucide="heart" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 进度条 -->
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full" style="width: 15%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="pt-24 pb-20">
+        <div class="max-w-3xl mx-auto px-4">
+            <!-- 题目卡片 -->
+            <div class="bg-white rounded-2xl shadow-sm border-l-4 border-blue-600 overflow-hidden">
+                <!-- 题目标题 -->
+                <div class="p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-xs font-medium text-blue-600 bg-blue-100 px-3 py-1 rounded-full">单选题</span>
+                            <span class="text-xs text-slate-500">道路交通安全法律法规</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button class="p-2 text-slate-400 hover:text-amber-500 transition-colors cursor-pointer" aria-label="收藏本题">
+                                <i data-lucide="heart" class="w-5 h-5"></i>
+                            </button>
+                            <button class="p-2 text-slate-400 hover:text-blue-600 transition-colors cursor-pointer" aria-label="错题反馈">
+                                <i data-lucide="flag" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 题干 -->
+                    <h2 class="text-xl font-semibold text-slate-900 mb-6">
+                        驾驶机动车在道路上行驶时，机动车驾驶人必须系什么？
+                    </h2>
+                    
+                    <!-- 选项 -->
+                    <div class="space-y-3">
+                        <button class="option-card correct w-full text-left px-6 py-4 border-2 rounded-xl bg-green-50 border-green-500 cursor-pointer">
+                            <div class="flex items-center">
+                                <span class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-bold mr-4">
+                                    ✓
+                                </span>
+                                <span class="font-medium text-green-700">A. 安全带</span>
+                            </div>
+                        </button>
+                        
+                        <button class="option-card disabled w-full text-left px-6 py-4 border border-slate-200 rounded-xl bg-white cursor-not-allowed opacity-60">
+                            <div class="flex items-center">
+                                <span class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold mr-4">
+                                    B
+                                </span>
+                                <span class="font-medium text-slate-700">B. 安全头盔</span>
+                            </div>
+                        </button>
+                        
+                        <button class="option-card disabled w-full text-left px-6 py-4 border border-slate-200 rounded-xl bg-white cursor-not-allowed opacity-60">
+                            <div class="flex items-center">
+                                <span class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold mr-4">
+                                    C
+                                </span>
+                                <span class="font-medium text-slate-700">C. 防护手套</span>
+                            </div>
+                        </button>
+                        
+                        <button class="option-card disabled w-full text-left px-6 py-4 border border-slate-200 rounded-xl bg-white cursor-not-allowed opacity-60">
+                            <div class="flex items-center">
+                                <span class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold mr-4">
+                                    D
+                                </span>
+                                <span class="font-medium text-slate-700">D. 护目镜</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 答案解析 -->
+                <div class="bg-blue-50 border-t border-blue-100 p-6">
+                    <div class="flex items-center mb-3">
+                        <i data-lucide="circle-check" class="w-6 h-6 text-green-600 mr-2"></i>
+                        <span class="font-semibold text-green-600">回答正确！</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h3 class="font-semibold text-slate-900 mb-2">答案解析：</h3>
+                        <p class="text-slate-700 leading-relaxed">
+                            根据《道路交通安全法》第五十一条规定：机动车行驶时，驾驶人、乘坐人员应当按规定使用安全带。
+                            安全带可以在车辆发生紧急制动或碰撞时，有效保护驾乘人员的安全，减少伤害。
+                        </p>
+                    </div>
+                    
+                    <div class="flex items-start p-4 bg-white rounded-lg">
+                        <i data-lucide="book-open" class="w-5 h-5 text-blue-600 mr-2 mt-0.5"></i>
+                        <div>
+                            <span class="text-sm font-medium text-slate-900">相关法规：</span>
+                            <span class="text-sm text-slate-600">《道路交通安全法》第五十一条</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 导航按钮 -->
+                <div class="bg-slate-50 border-t border-slate-200 p-4 flex justify-between">
+                    <button class="px-6 py-3 border border-slate-300 rounded-lg text-slate-700 font-medium hover:bg-slate-100 transition-colors cursor-pointer">
+                        ← 上一题
+                    </button>
+                    <button class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium hover:shadow-lg transition-all cursor-pointer">
+                        下一题 →
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 题目卡片标记 -->
+            <div class="mt-6 flex justify-between items-center">
+                <button class="text-sm text-slate-600 hover:text-blue-600 transition-colors cursor-pointer">
+                    <i data-lucide="list" class="w-5 h-5 inline mr-1"></i>
+                    答题卡
+                </button>
+                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                    <input type="checkbox" id="mark-review" class="w-4 h-4 text-blue-600 rounded">
+                    <label for="mark-review">标记本题</label>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 移动端底部导航 -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50">
+        <div class="flex justify-around items-center py-2">
+            <a href="#" class="flex flex-col items-center p-2 text-slate-600 hover:text-blue-600 transition-colors cursor-pointer">
+                <i data-lucide="home" class="w-6 h-6"></i>
+                <span class="text-xs mt-1">首页</span>
+            </a>
+            <a href="#" class="flex flex-col items-center p-2 text-blue-600 cursor-pointer">
+                <i data-lucide="book-open" class="w-6 h-6"></i>
+                <span class="text-xs mt-1">练习</span>
+            </a>
+            <a href="#" class="flex flex-col items-center p-2 text-slate-600 hover:text-blue-600 transition-colors cursor-pointer">
+                <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+                <span class="text-xs mt-1">考试</span>
+            </a>
+            <a href="#" class="flex flex-col items-center p-2 text-slate-600 hover:text-blue-600 transition-colors cursor-pointer">
+                <i data-lucide="circle-x" class="w-6 h-6"></i>
+                <span class="text-xs mt-1">错题</span>
+            </a>
+            <a href="#" class="flex flex-col items-center p-2 text-slate-600 hover:text-blue-600 transition-colors cursor-pointer">
+                <i data-lucide="user" class="w-6 h-6"></i>
+                <span class="text-xs mt-1">我的</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- 桌面端悬浮导航 -->
+    <div class="hidden md:flex fixed right-6 top-1/2 transform -translate-y-1/2 flex-col space-y-3 bg-white rounded-xl shadow-lg p-3 z-40">
+        <button class="p-3 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer" title="答题卡" aria-label="答题卡">
+            <i data-lucide="list" class="w-5 h-5 text-slate-600"></i>
+        </button>
+        <button class="p-3 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer" title="笔记" aria-label="笔记">
+            <i data-lucide="sticky-note" class="w-5 h-5 text-slate-600"></i>
+        </button>
+        <button class="p-3 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer" title="收藏" aria-label="收藏">
+            <i data-lucide="heart" class="w-5 h-5 text-slate-600"></i>
+        </button>
+        <button class="p-3 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer" title="报告" aria-label="报告">
+            <i data-lucide="flag" class="w-5 h-5 text-slate-600"></i>
+        </button>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
