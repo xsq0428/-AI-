@@ -44,9 +44,5 @@
 </head>
 <body class="bg-slate-50">
     <?= $content ?>
-    
-    <script>
-        lucide.createIcons();
-    </script>
 </body>
 </html>

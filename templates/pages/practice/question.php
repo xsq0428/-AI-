@@ -149,11 +149,14 @@
                     </div>
                 <?php endif; ?>
 
-                <!-- 答题按钮 -->
-                <form method="POST" action="/practice/answer" id="answerForm" data-csrf="<?= csrf_token() ?>" data-ver="<?= time() ?>">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="question_id" value="<?= $question['id'] ?>">
-                    <input type="hidden" name="answer" id="selectedAnswer">
+    <!-- 答题按钮 -->
+    <form method="POST" action="/practice/answer" id="answerForm" 
+          data-csrf="<?= csrf_token() ?>" 
+          data-ver="<?= time() ?>" 
+          data-debug="<?= csrf_token() ?>">
+        <?= csrf_field() ?>
+        <input type="hidden" name="question_id" value="<?= $question['id'] ?>">
+        <input type="hidden" name="answer" id="selectedAnswer">
                     
                     <div class="flex items-center justify-between pt-6 border-t border-slate-200">
                         <button type="button" onclick="markAsWrong()" 
@@ -189,21 +192,34 @@
     </div>
 
     <!-- JavaScript -->
-    <script defer>
-        if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", init);
-        } else {
-            init();
-        }
-        
-        function init() {
-        
+    <script>
         // 调试：检查 CSRF token
-        const form = document.getElementById('answerForm');
-        console.log('[Debug] Form exists:', !!form);
-        console.log('[Debug] dataset:', form ? form.dataset : 'null');
-        console.log('[Debug] data-csrf value:', form ? form.dataset.csrf : 'null');
-        console.log('[Debug] CSRF length:', form && form.dataset.csrf ? form.dataset.csrf.length : 0);
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('answerForm');
+            console.log('[Debug] Form exists:', !!form);
+            
+            if (form) {
+                // 尝试多种方式读取 token
+                console.log('[Debug] dataset:', Object.keys(form.dataset));
+                console.log('[Debug] data-csrf (dataset):', form.dataset.csrf || 'EMPTY');
+                console.log('[Debug] data-csrf (getAttribute):', form.getAttribute('data-csrf') || 'EMPTY');
+                console.log('[Debug] data-debug (getAttribute):', form.getAttribute('data-debug') || 'EMPTY');
+                console.log('[Debug] CSRF length:', (form.dataset.csrf || '').length);
+                
+                // 更新按钮事件监听
+                const submitBtn = document.querySelector('button[onclick="submitAnswer()"]');
+                if (submitBtn) {
+                    submitBtn.addEventListener('click', submitAnswer);
+                }
+                
+                const markBtn = document.querySelector('button[onclick="markAsWrong()"]');
+                if (markBtn) {
+                    markBtn.addEventListener('click', markAsWrong);
+                }
+            } else {
+                console.error('[Debug] Form NOT found!');
+            }
+        });
         
         async function submitAnswer() {
             console.log('[Submit] 开始提交答案...');
@@ -215,10 +231,23 @@
                 return;
             }
             
+            const form = document.getElementById('answerForm');
+            
+            // 尝试多种方式获取 token
+            const token = form.dataset.csrf || form.getAttribute('data-csrf') || '';
+            console.log('[Submit] CSRF Token (first 20):', token.substring(0, 20) + '...');
+            console.log('[Submit] CSRF Token length:', token.length);
+            
+            if (!token || token.length === 0) {
+                console.error('[Submit] CSRF Token 为空！');
+                alert('CSRF Token 为空，请刷新页面重试');
+                return;
+            }
+            
             const data = {
                 question_id: <?= $question['id'] ?>,
                 answer: selected.value,
-                _token: document.getElementById('answerForm').dataset.csrf
+                _token: token
             };
             console.log('[Submit] 提交数据:', data);
             
@@ -229,6 +258,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                     },
+                    credentials: 'same-origin',
                     body: JSON.stringify(data)
                 });
                 
@@ -236,13 +266,28 @@
                 const text = await response.text();
                 console.log('[Submit] 响应内容:', text);
                 
-                const result = JSON.parse(text);
+                let result;
+                try {
+                    result = JSON.parse(text);
+                } catch (e) {
+                    console.error('[Submit] JSON 解析失败:', e);
+                    console.error('[Submit] 原始响应:', text);
+                    alert('服务器返回格式错误：' + text.substring(0, 100));
+                    return;
+                }
+                
+                console.log('[Submit] 解析结果:', result);
+                console.log('[Submit] next_question_id:', result.data?.next_question_id);
                 
                 if (result.success) {
                     console.log('[Submit] 提交成功，正确:', result.data.correct);
                     alert(result.correct ? '✅ 回答正确！' : '❌ 回答错误，正确答案是：' + result.data.correct_answer);
+                    console.log('[Submit] 准备跳转:', result.data.next_question_id ? '/practice/question/' + result.data.next_question_id : '无下一题');
                     if (result.data.next_question_id) {
                         window.location.href = '/practice/question/' + result.data.next_question_id;
+                    } else {
+                        alert('本章答题已完成！');
+                        window.location.href = '/practice/chapters';
                     }
                 } else {
                     alert('提交失败：' + (result.message || '未知错误'));
@@ -254,14 +299,17 @@
         }
         
         function markAsWrong() {
+            const form = document.getElementById('answerForm');
+            const token = form.dataset.csrf || form.getAttribute('data-csrf') || '';
             fetch('/practice/mark-wrong', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                credentials: 'same-origin',
                 body: JSON.stringify({
                     question_id: <?= $question['id'] ?>,
-                    _token: document.getElementById('answerForm').dataset.csrf
+                    _token: token
                 })
             })
             .then(response => response.json())
@@ -287,7 +335,9 @@
                 }
             }
             if (e.key === 'Enter') {
-                submitAnswer();
+                if (typeof submitAnswer === 'function') {
+                    submitAnswer();
+                }
             }
         });
     </script>

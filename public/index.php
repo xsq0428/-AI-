@@ -24,7 +24,21 @@ if (getenv('APP_DEBUG') === 'true') {
 date_default_timezone_set(getenv('APP_TIMEZONE') ?: 'Asia/Shanghai');
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Session cookie 配置（支持 HTTPS 和跨域）
+    if (getenv('SESSION_COOKIE_SECURE') === 'true') {
+        ini_set('session.cookie_secure', 1);
+    }
+    if (getenv('SESSION_COOKIE_SAMESITE') === 'None') {
+        ini_set('session.cookie_samesite', 'None');
+    }
+    ini_set('session.cookie_httponly', 1);
     session_start();
+}
+}
+if (getenv("SESSION_COOKIE_SAMESITE") === "None") {
+    ini_set("session.cookie_samesite", "None");
+}
+ini_set("session.cookie_httponly", 1);
 }
 
 class Route {
@@ -201,3 +215,7 @@ try {
         echo "<h1>500 Error</h1>";
     }
 }
+
+// 错误日志
+ini_set('log_errors', 1);
+ini_set('error_log', '/tmp/php_errors.log');

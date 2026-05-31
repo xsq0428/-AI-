@@ -89,13 +89,25 @@ class Controller {
      * 验证 CSRF Token
      */
     protected function validateCsrfToken(): bool {
+        $token = null;
+        
         // 从 POST/GET 获取
-        $token = $this->post('_token') ?: $this->get('_token');
+        if (!$token) {
+            $token = $_POST['_token'] ?? $_GET['_token'] ?? null;
+        }
         
         // 如果是 JSON 请求，从 body 获取
-        if (!$token && strpos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
-            $input = json_decode(file_get_contents('php://input'), true);
-            $token = $input['_token'] ?? null;
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+        if (!$token && stripos($contentType, 'application/json') !== false) {
+            $rawInput = file_get_contents('php://input');
+            $input = json_decode($rawInput, true);
+            if ($input !== null) {
+                $token = $input['_token'] ?? null;
+            }
+        }
+        
+        if (!$token) {
+            return false;
         }
         
         return $token === csrf_token();
